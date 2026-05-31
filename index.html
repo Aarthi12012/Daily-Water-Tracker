@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroPulse Tracker</title>
+    <style>
+        :root {
+            --primary: #00bcd4;
+            --primary-dark: #0097a7;
+            --bg-gradient: linear-gradient(135deg, #e0f7fa 0%, #80deea 100%);
+            --card-bg: #ffffff;
+            --text-dark: #006064;
+            --text-muted: #555555;
+            --border: #b2ebf2;
+            --success: #4caf50;
+            --danger: #ef5350;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 151, 167, 0.15);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: var(--text-dark);
+            margin-top: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .form-element {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .form-element label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-element input, .form-element select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-element input:focus, .form-element select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn:disabled {
+            background: #b2dfdb;
+            color: #004d40;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .dashboard-metric {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 20px 0 5px 0;
+        }
+
+        .progress-outer {
+            background: #e0f7fa;
+            border-radius: 15px;
+            height: 20px;
+            width: 100%;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-inner {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .quote-box {
+            background-color: #f0fdfa;
+            border-left: 4px solid var(--primary);
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-style: italic;
+            font-size: 14px;
+            color: var(--text-dark);
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .grid-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .btn-alt {
+            background: #ffffff;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-alt:hover {
+            background: #f0fdfa;
+        }
+
+        .btn-danger {
+            background: #fff5f5;
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #fee2e2;
+        }
+
+        .history-box {
+            margin-top: 25px;
+            border-top: 2px solid var(--border);
+            padding-top: 20px;
+            text-align: left;
+        }
+
+        .history-box h3 {
+            color: var(--text-dark);
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        .history-list {
+            max-height: 180px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .history-item {
+            background: #f9fbfb;
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .status-pass {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .status-fail {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        /* Confetti Party Blaster Visuals */
+        .confetti-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            z-index: 999;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        <h1>💧 HydroPulse Tracker</h1>
+        
+        <div id="registrationView">
+            <p>Set up your profile to receive a mathematically calculated personalized daily hydration goal matching your biological tier profile.</p>
+            <form onsubmit="processUserRegistration(event)">
+                <div class="form-element">
+                    <label for="userName">User Identity Handle</label>
+                    <input type="text" id="userName" placeholder="Enter your name" required>
+                </div>
+                <div class="form-element">
+                    <label for="userWeight">Body Mass Weight (kg)</label>
+                    <input type="number" id="userWeight" min="10" max="250" placeholder="e.g. 70" required>
+                </div>
+                <div class="form-element">
+                    <label for="userAge">Age Demographic Tier</label>
+                    <select id="userAge" required>
+                        <option value="">-- Select Age Bracket --</option>
+                        <option value="child">Under 18 Years Old</option>
+                        <option value="adult">18 - 55 Years Old</option>
+                        <option value="senior">Over 55 Years Old</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Generate Personalized Profile</button>
+            </form>
+        </div>
+
+        <div id="trackerDashboardView" style="display: none;">
+            <p>Welcome back, <strong id="displayUserHandle" style="color: var(--text-dark);"></strong>! Track your water intake below.</p>
+            
+            <div id="metricDisplay" class="dashboard-metric">0 / 0</div>
+            <div style="color: var(--text-muted); font-size: 14px; font-weight: 600;" id="metricSublabel">Glasses Drank Today (250 ml each)</div>
+
+            <div class="progress-outer">
+                <div id="dashboardProgressBar" class="progress-inner"></div>
+            </div>
+
+            <div id="quoteDisplay" class="quote-box">Keep taking small sips throughout the day! 🥤</div>
+
+            <div class="grid-controls">
+                <button class="btn" id="addGlassBtn" onclick="incrementWaterIntake()">+ Log 1 Glass</button>
+                <button class="btn btn-alt" onclick="decrementWaterIntake()">- Remove Glass</button>
+            </div>
+
+            <div class="grid-controls">
+                <button class="btn btn-alt" style="border-color:#4caf50; color:#4caf50;" onclick="archiveDayMetrics()">Archive & Reset Day</button>
+                <button class="btn btn-danger" onclick="purgeSystemProfile()">Reset Profile Account</button>
+            </div>
+
+            <div class="history-box">
+                <h3>Historical Tracking Records</h3>
+                <div id="historyLogContainer" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array matrices containing motivational prompts
+        const hydrationQuotes = [
+            "Superb! Every drop fuels your metabolism. ⚡",
+            "Great job! Your cells are thanking you right now. 🌱",
+            "Fantastic sip! Keep crushing your lifestyle goals. 🚀",
+            "Stay hydrated, stay sharp! Outstanding focus. 🧠",
+            "With each glass, you clear toxins out. Excellent work! ✨",
+            "Consistency is key! You are making great progress. 🎯"
+        ];
+
+        // Core persistent state engine
+        let systemState = JSON.parse(localStorage.getItem('hydropulse_state')) || {
+            hasAccount: false,
+            userHandle: "",
+            targetGlasses: 0,
+            currentGlasses: 0,
+            historyLogs: []
+        };
+
+        function saveToStorage() {
+            localStorage.setItem('hydropulse_state', JSON.stringify(systemState));
+        }
+
+        function processUserRegistration(event) {
+            event.preventDefault();
+
+            const nameValue = document.getElementById('userName').value.trim();
+            const weightValue = parseFloat(document.getElementById('userWeight').value);
+            const ageTier = document.getElementById('userAge').value;
+
+            if (!nameValue || isNaN(weightValue)) return;
+
+            let computedMilliLitres = 0;
+            if (ageTier === 'child') {
+                computedMilliLitres = weightValue * 40;
+            } else if (ageTier === 'senior') {
+                computedMilliLitres = weightValue * 30;
+            } else {
+                computedMilliLitres = weightValue * 35; 
+            }
+
+            const absoluteGlasses = Math.ceil(computedMilliLitres / 250);
+
+            systemState.hasAccount = true;
+            systemState.userHandle = nameValue;
+            systemState.targetGlasses = absoluteGlasses;
+            systemState.currentGlasses = 0;
+
+            saveToStorage();
+            renderTrackerDashboard();
+        }
+
+        function renderTrackerDashboard() {
+            if (!systemState.hasAccount) {
+                document.getElementById('registrationView').style.display = "block";
+                document.getElementById('trackerDashboardView').style.display = "none";
+                return;
+            }
+
+            document.getElementById('registrationView').style.display = "none";
+            document.getElementById('trackerDashboardView').style.display = "block";
+
+            document.getElementById('displayUserHandle').innerText = systemState.userHandle;
+            document.getElementById('metricDisplay').innerText = `${systemState.currentGlasses} / ${systemState.targetGlasses}`;
+
+            let activePercentage = (systemState.currentGlasses / systemState.targetGlasses) * 100;
+            if (activePercentage > 100) activePercentage = 100;
+            document.getElementById('dashboardProgressBar').style.width = `${activePercentage}%`;
+
+            // If target met, completely disable buttons and lock layout state
+            const addButton = document.getElementById('addGlassBtn');
+            if (systemState.currentGlasses >= systemState.targetGlasses) {
+                addButton.disabled = true;
+                document.getElementById('quoteDisplay').innerHTML = "🎉 Goal Achieved! Target full. No more additions permitted today!";
+                document.getElementById('quoteDisplay').style.borderColor = "var(--success)";
+            } else {
+                addButton.disabled = false;
+            }
+
+            buildHistoryLogRows();
+        }
+
+        function incrementWaterIntake() {
+            // Guard clause to strictly block additions past the goal limit
+            if (systemState.currentGlasses >= systemState.targetGlasses) return;
+
+            systemState.currentGlasses++;
+            saveToStorage();
+            renderTrackerDashboard();
+
+            // Handle standard vs. final milestone checks
+            if (systemState.currentGlasses === systemState.targetGlasses) {
+                triggerPartyBlasterCelebration();
+            } else {
+                // Pick a new motivational quote for intermediate progress
+                const randomIdx = Math.floor(Math.random() * hydrationQuotes.length);
+                document.getElementById('quoteDisplay').innerText = hydrationQuotes[randomIdx];
+            }
+        }
+
+        function decrementWaterIntake() {
+            if (systemState.currentGlasses > 0) {
+                systemState.currentGlasses--;
+                saveToStorage();
+                renderTrackerDashboard();
+                document.getElementById('quoteDisplay').innerText = "Glass removed. Keep track of your daily target!";
+                document.getElementById('quoteDisplay').style.borderColor = "var(--primary)";
+            }
+        }
+
+        // Soft Party Popper Confetti Canvas Generator
+        function triggerPartyBlasterCelebration() {
+            document.getElementById('quoteDisplay').innerHTML = "🏆 <strong>Brilliant!</strong> Target fully achieved. You completely hit your goal!";
+            document.getElementById('quoteDisplay').style.borderColor = "var(--success)";
+
+            // Build soft streaming particle meshes across background boundaries
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-particle';
+                
+                // Random configuration elements
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = ['#00bcd4', '#4caf50', '#ffeb3b', '#e91e63', '#9c27b0'][Math.floor(Math.random() * 5)];
+                confetti.style.top = -Math.random() * 20 + 'px';
+                confetti.style.transform = `scale(${Math.random() * 1.2 + 0.5})`;
+                
+                // Random velocities
+                const duration = Math.random() * 2 + 2; 
+                confetti.style.animationDuration = duration + 's';
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+
+                document.body.appendChild(confetti);
+
+                // Auto-cleanup particles to conserve runtime browser performance
+                setTimeout(() => {
+                    confetti.remove();
+                }, (duration + 0.5) * 1000);
+            }
+        }
+
+        function archiveDayMetrics() {
+            if (confirm("Are you sure you want to lock, archive, and reset today's intake data?")) {
+                const timeStamp = new Date();
+                const localizedDate = timeStamp.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                systemState.historyLogs.unshift({
+                    date: localizedDate,
+                    logged: systemState.currentGlasses,
+                    goal: systemState.targetGlasses,
+                    passed: systemState.currentGlasses >= systemState.targetGlasses
+                });
+
+                systemState.currentGlasses = 0;
+                saveToStorage();
+                renderTrackerDashboard();
+                document.getElementById('quoteDisplay').innerText = "New cycle tracking active. Start logging water!";
+                document.getElementById('quoteDisplay').style.borderColor = "var(--primary)";
+            }
+        }
+
+        function buildHistoryLogRows() {
+            const listContainer = document.getElementById('historyLogContainer');
+            listContainer.innerHTML = "";
+
+            if (systemState.historyLogs.length === 0) {
+                listContainer.innerHTML = `<div style="color:#888; font-size:14px; text-align:center; padding:10px;">No historical data records logged yet.</div>`;
+                return;
+            }
+
+            systemState.historyLogs.forEach(entry => {
+                const row = document.createElement('div');
+                row.className = "history-item";
+                row.innerHTML = `
+                    <span style="font-weight:bold; color:#555;">${entry.date}</span>
+                    <span>Logged: <strong>${entry.logged}/${entry.goal}</strong> gl.</span>
+                    <span class="${entry.passed ? 'status-pass' : 'status-fail'}">${entry.passed ? 'ACHIEVED 🎉' : 'INCOMPLETE 💧'}</span>
+                `;
+                listContainer.appendChild(row);
+            });
+        }
+
+        function purgeSystemProfile() {
+            if (confirm("Warning: Purging will permanently drop your historical logs and user profile configurations. Reset tracking node?")) {
+                systemState = {
+                    hasAccount: false,
+                    userHandle: "",
+                    targetGlasses: 0,
+                    currentGlasses: 0,
+                    historyLogs: []
+                };
+                saveToStorage();
+                
+                document.getElementById('userName').value = "";
+                document.getElementById('userWeight').value = "";
+                document.getElementById('userAge').value = "";
+                
+                renderTrackerDashboard();
+            }
+        }
+
+        window.onload = function() {
+            renderTrackerDashboard();
+        };
+    </script>
+</body>
+</html>
